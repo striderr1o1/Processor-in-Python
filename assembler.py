@@ -59,6 +59,7 @@ def assemble(program_lines):
         if ":" not in line:
             program_lines_labels_removed.append(line)
     #print(program_lines_labels_removed)
+    print(program_lines_labels_removed)
 
     #end of pass 1
     
@@ -70,11 +71,13 @@ def assemble(program_lines):
         for i in range(0, len(seperated_elements_in_instruction)):
             if "," in seperated_elements_in_instruction[i]:
                 seperated_elements_in_instruction[i] = seperated_elements_in_instruction[i].replace(",", "")
-
+        print(seperated_elements_in_instruction)
         if len(seperated_elements_in_instruction) == 3:
             opcode_portion = seperated_elements_in_instruction[0]
-            register_portion = seperated_elements_in_instruction[1]
-            value = seperated_elements_in_instruction[3]
+            register_portion = seperated_elements_in_instruction[1][-1]
+            value = seperated_elements_in_instruction[2]
+            word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | int(value)
+            print(f"{word:04X}")
 
         if len(seperated_elements_in_instruction) == 2:
             opcode_portion = seperated_elements_in_instruction[0]
@@ -82,7 +85,7 @@ def assemble(program_lines):
         if len(seperated_elements_in_instruction) == 1:
             opcode_portion = seperated_elements_in_instruction[0]
 
-       return 
+    return
 #word = (opcodes['LDI'] << 12) | (1 << 8) | 7
 #print(f'{word:04X}')
 
@@ -99,11 +102,11 @@ program_lines = [
         "HLT"
         ]
 
-words, program_lines = assemble(program_lines)
-print("---------ASSEMBLY INSTRUCTIONS----------")
-for line in program_lines:
-    print(line)
-
-print("---------MACHINE CODE----------")
-for word in words:
-    print(word)
+assemble(program_lines)
+#print("---------ASSEMBLY INSTRUCTIONS----------")
+#for line in program_lines:
+#    print(line)
+#
+#print("---------MACHINE CODE----------")
+#for word in words:
+#    print(word)
