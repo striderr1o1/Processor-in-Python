@@ -71,21 +71,34 @@ def assemble(program_lines):
         for i in range(0, len(seperated_elements_in_instruction)):
             if "," in seperated_elements_in_instruction[i]:
                 seperated_elements_in_instruction[i] = seperated_elements_in_instruction[i].replace(",", "")
-        print(seperated_elements_in_instruction)
+        #print(seperated_elements_in_instruction)
         if len(seperated_elements_in_instruction) == 3:
             opcode_portion = seperated_elements_in_instruction[0]
             register_portion = seperated_elements_in_instruction[1][-1]
             value = seperated_elements_in_instruction[2]
             word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | int(value)
-            print(f"{word:04X}")
+            #print(f"{word:04X}")
+            final_encoding = f"{word:04X}"
+            words.append(final_encoding)
 
         if len(seperated_elements_in_instruction) == 2:
             opcode_portion = seperated_elements_in_instruction[0]
+            label = seperated_elements_in_instruction[-1]
+            label_location = labels[f"{label}"]
+            print(label_location)
+            word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | label_location
+            final_encoding = f"{word:04X}"
+            words.append(final_encoding)
 
         if len(seperated_elements_in_instruction) == 1:
             opcode_portion = seperated_elements_in_instruction[0]
+            word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | 0
+            final_encoding = f"{word:04X}"
+            words.append(final_encoding)
 
-    return
+            
+
+    return words, program_lines_labels_removed
 #word = (opcodes['LDI'] << 12) | (1 << 8) | 7
 #print(f'{word:04X}')
 
@@ -102,11 +115,11 @@ program_lines = [
         "HLT"
         ]
 
-assemble(program_lines)
+words, program_instructions = assemble(program_lines)
 #print("---------ASSEMBLY INSTRUCTIONS----------")
-#for line in program_lines:
-#    print(line)
-#
-#print("---------MACHINE CODE----------")
-#for word in words:
-#    print(word)
+for line in program_instructions:
+    print(line)
+
+print("---------MACHINE CODE----------")
+for word in words:
+    print(word)
