@@ -13,6 +13,19 @@ memory = [0] * 256
 flags = {'Z': 0, 'N': 0}
 pc = 0
 
+program_lines = [
+        "DATA 128: 087, 048",
+        "LDI R1, 128   ; this isfjdfksdfk",
+        "LD R2, 129   ; this isfjdfksdfk",
+        "LD R1, 155   ; this isfjdfksdfk",
+        "loop:",
+        "LD R1, 249   ; this isfjdfksdfk",
+        "LDX R1, R2",
+        "JZ loop",
+        "MUL R1, 100",
+        "HLT"
+        ]
+
 
 def assemble(program_lines):
     # pass 1
@@ -121,6 +134,120 @@ def assemble(program_lines):
     return labels, instruction_code_sourceline_listing, starting_memory, instruction_starting_address
 #word = (opcodes['LDI'] << 12) | (1 << 8) | 7
 #print(f'{word:04X}')
+
+def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
+    instructions_count = len(listing)
+    for i in range(instruction_starting_mem, instruction_starting_mem + len(listing)):
+        hexa_code_str = memory[i]
+        opcode = hexa_code_str[0]
+        #print(opcode)
+        if opcode == "C":
+            handle_HLT()
+        if opcode == "D":
+            handle_LDI(hexa_code_str)
+        if opcode == "E":
+            handle_LD(hexa_code_str)
+        if opcode == "F":
+            handle_ST()
+        if opcode == "0":
+            handle_LDX()
+        if opcode == "1":
+            handle_STX()
+        if opcode == "2":
+            handle_MOV()
+        if opcode == "3":
+            handle_ADD()
+        if opcode == "4":
+            handle_SUB()
+        if opcode == "5":
+            handle_CMP()
+        if opcode == "6":
+            handle_JMP()
+        if opcode == "7":
+            handle_JZ()
+        if opcode == "8":
+            handle_JNZ()
+        if opcode == "9":
+            handle_JN()
+        if opcode == "A":
+            handle_MUL()
+        if opcode == "B":
+            handle_self()
+
+    return
+
+def main():
+    labels, listing, data_starting_mem, instruction_starting_mem = assemble(program_lines)
+    #labels point to the next instruction from where the program should continue
+    simulator(labels, listing, data_starting_mem, instruction_starting_mem)
+
+
+def handle_HLT():
+    return
+
+def handle_LDI(hexa_str):
+    opcode = hexa_str[0]
+    register_number = hexa_str[1]
+    instruction = int(hexa_str, 16)
+    value = instruction & 0xFF
+    registers[int(register_number)] = value
+    return
+
+def handle_LD(hexa_str):
+    register_number = hexa_str[1]
+    instruction = int(hexa_str, 16)
+    addr = instruction & 0xFF
+    memory_addr = memory[addr]
+    if type(memory_addr) is str:
+        memory_addr = int(memory_addr)
+    registers[int(register_number)] = memory_addr
+    return
+
+def handle_ST():
+    register_number = hexa_str[1]
+    instruction = int(hexa_str, 16)
+    address = instruction & 0xFF
+    memory[address] = registers[int(register_number)]
+    return
+
+def handle_LDX():
+    return
+
+def handle_STX():
+    return
+
+def handle_MOV():
+    return
+
+def handle_ADD():
+    return
+
+def handle_SUB():
+    return
+
+def handle_CMP():
+    return
+
+def handle_JMP():
+    return
+
+def handle_JZ():
+    return
+
+def handle_JNZ():
+    return
+
+def handle_JN():
+    return
+
+def handle_MUL():
+    return
+
+def handle_self():
+    return
+
+
+main()
 
 
 
