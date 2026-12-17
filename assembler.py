@@ -23,7 +23,6 @@ program_lines = [
         "LDX R1, R2",
         "JZ loop",
         "MUL R1, 100",
-        "JMP loop",
         "HLT"
         ]
 
@@ -142,12 +141,17 @@ def assemble(program_lines):
 
 def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
     instructions_count = len(listing)
-    for i in range(instruction_starting_mem, instruction_starting_mem + len(listing)):
-        hexa_code_str = memory[i]
+    instruction_pointer = instruction_starting_mem
+    hlt = False
+    while(hlt != True):
+        hexa_code_str = memory[instruction_pointer]
         opcode = hexa_code_str[0]
+        print(hexa_code_str)
         #print(opcode)
         if opcode == "C":
-            handle_HLT()
+            #handle_HLT()
+            hlt = True
+            break
         if opcode == "D":
             handle_LDI(hexa_code_str)
         if opcode == "E":
@@ -168,16 +172,24 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
             handle_CMP(hexa_code_str)
         if opcode == "6":
             jump_to = handle_JMP(hexa_code_str)
+            instruction_pointer = instruction_starting_mem + jump_to
         if opcode == "7":
-            handle_JZ(hexa_code_str)
+            if flags['Z'] == 1:
+                jump_to = handle_JZ(hexa_code_str)
+                instruction_pointer = instruction_starting_mem + jump_to
         if opcode == "8":
-            handle_JNZ()
+            if flags['Z'] == 0:
+                jump_to = handle_JNZ(hexa_code_str)
+                instruction_pointer = instruction_starting_mem + jump_to
         if opcode == "9":
-            handle_JN()
+            if flags['N'] == 1:
+                jump_to = handle_JN(hexa_code_str)
+                instruction_pointer = instruction_starting_mem + jump_to
         if opcode == "A":
-            handle_MUL()
+            handle_MUL(hexa_code_str)
         if opcode == "B":
             handle_self()
+        instruction_pointer+=1
 
     return
 
@@ -247,6 +259,8 @@ def handle_ADD(hexa_str):
     dest_register_number = int(dest_register_number)
     src_register_number = int(src_register_number)
     registers[dest_register_number] = registers[dest_register_number] + registers[src_register_number]
+    if registers[dest_register_number] < 0:
+        flags["N"] = 1
     return
 
 def handle_SUB(hexa_str):
@@ -257,6 +271,8 @@ def handle_SUB(hexa_str):
     registers[dest_register_number] = registers[dest_register_number] - registers[src_register_number]
     if registers[dest_register_number] == 0:
         flags['Z'] = 1
+    if registers[dest_register_number] < 0:
+        flags["N"] = 1
 
     return
 
@@ -268,23 +284,33 @@ def handle_CMP(hexa_str):
     answer = registers[dest_register_number] - registers[src_register_number]
     if answer == 0:
         flags['Z'] = 1
+    if answer < 0:
+        flags["N"] = 1
 
     return
 
 def handle_JMP(hexa_str):
-    jump_to = hexa_str[-1]
+    jump_to = int(hexa_str[-1])
     return jump_to
 
 def handle_JZ(hexa_str):
-    return
+    jump_to = int(hexa_str[-1])
+    return jump_to
 
-def handle_JNZ():
-    return
+def handle_JNZ(hexa_str):
+    jump_to = int(hexa_str[-1])
+    return jump_to
 
-def handle_JN():
-    return
+def handle_JN(hexa_str):
+    jump_to = int(hexa_str[-1])
+    return jump_to
 
-def handle_MUL():
+def handle_MUL(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    registers[dest_register_number] = registers[dest_register_number] * registers[src_register_number]
     return
 
 def handle_self():
