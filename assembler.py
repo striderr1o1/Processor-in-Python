@@ -17,7 +17,9 @@ pc = 0
 def assemble(program_lines):
     # pass 1
     labels, words = {}, []
-    
+    memory_write_stopping_addr =0
+    starting_memory = 0
+    instruction_starting_address = 0
     #cleaned_lines = []
     for i in range(0, len(program_lines)):
         line = program_lines[i]
@@ -36,13 +38,13 @@ def assemble(program_lines):
 
             #print(cleaned_lines)
             starting_memory = int(cleaned_lines[1])
+            print("starting memory: ", starting_memory)
             counter = 0
-            for i in range(2, len(cleaned_lines)):
+            for i in range(2, len(cleaned_lines)-1):
                 memory[starting_memory+counter] = cleaned_lines[i]
                 counter+=1
-
-            #print(memory)
-
+            memory_write_stopping_addr = starting_memory+counter # stopping at 130, continue memory write up from 130
+            instruction_starting_address = memory_write_stopping_addr
         if ";" in line:
             matching = re.search(r"(.*?);", line)
             program_lines[i] = matching.group(1)
@@ -50,7 +52,7 @@ def assemble(program_lines):
 
         if ":" in line:
             matching = re.search(r"(.*?):", line)
-            labels[f"{matching.group(1)}"] = i #instruction number
+            labels[f"{matching.group(1)}"] = i-1 #instruction number. Subtracting 1 so it stores the address of the next instruction
            # havent removed labels till now 
 #    print(program_lines)
     program_lines_labels_removed = []
@@ -59,14 +61,16 @@ def assemble(program_lines):
         if ":" not in line:
             program_lines_labels_removed.append(line)
     #print(program_lines_labels_removed)
-    print(program_lines_labels_removed)
 
     #end of pass 1
     
     # pass 2
-    
+    counter = 0
+    instruction_code_sourceline_listing = []
     for line in program_lines_labels_removed:
         seperated_elements_in_instruction = line.split()
+        instruction_code_sourceline = {}
+        instruction_code_sourceline["instruction"] = line
         #remove commas
         for i in range(0, len(seperated_elements_in_instruction)):
             if "," in seperated_elements_in_instruction[i]:
@@ -79,47 +83,44 @@ def assemble(program_lines):
             word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | int(value)
             #print(f"{word:04X}")
             final_encoding = f"{word:04X}"
+            instruction_code_sourceline["code"] = final_encoding
+            instruction_code_sourceline["sourceline"] = counter
+            final_encoding = {final_encoding: counter}
             words.append(final_encoding)
+            instruction_code_sourceline_listing.append(instruction_code_sourceline)
 
         if len(seperated_elements_in_instruction) == 2:
             opcode_portion = seperated_elements_in_instruction[0]
             label = seperated_elements_in_instruction[-1]
             label_location = labels[f"{label}"]
-            print(label_location)
             word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | label_location
             final_encoding = f"{word:04X}"
+            instruction_code_sourceline["code"] = final_encoding
+            instruction_code_sourceline["sourceline"] = counter
+            final_encoding = {final_encoding: counter}
             words.append(final_encoding)
+            instruction_code_sourceline_listing.append(instruction_code_sourceline)
 
         if len(seperated_elements_in_instruction) == 1:
             opcode_portion = seperated_elements_in_instruction[0]
             word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | 0
             final_encoding = f"{word:04X}"
+            instruction_code_sourceline["code"] = final_encoding
+            instruction_code_sourceline["sourceline"] = counter
+            final_encoding = {final_encoding: counter}
             words.append(final_encoding)
+            instruction_code_sourceline_listing.append(instruction_code_sourceline)
 
-            
+        counter+=1
 
-    return words, program_lines_labels_removed
+    #writing to memory
+    for listing in instruction_code_sourceline_listing:
+        memory[memory_write_stopping_addr] = listing["code"] 
+        memory_write_stopping_addr+=1
+    print(memory)
+    return labels, instruction_code_sourceline_listing, starting_memory, instruction_starting_address
 #word = (opcodes['LDI'] << 12) | (1 << 8) | 7
 #print(f'{word:04X}')
 
-program_lines = [
-        "DATA 128: 087, 048",
-        "LD R1, 128   ; this isfjdfksdfk",
-        "LD R2, 129   ; this isfjdfksdfk",
-        "LD R1, 155   ; this isfjdfksdfk",
-        "loop:",
-        "LD R1, 249   ; this isfjdfksdfk",
-        "sdfsdf:",
-        "JZ loop",
-        "MUL R1, 100",
-        "HLT"
-        ]
 
-words, program_instructions = assemble(program_lines)
-#print("---------ASSEMBLY INSTRUCTIONS----------")
-for line in program_instructions:
-    print(line)
 
-print("---------MACHINE CODE----------")
-for word in words:
-    print(word)
