@@ -93,7 +93,11 @@ def assemble(program_lines):
             opcode_portion = seperated_elements_in_instruction[0]
             register_portion = seperated_elements_in_instruction[1][-1]
             value = seperated_elements_in_instruction[2]
-            word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | int(value)
+            if 'R' in value:
+                value = value[-1]
+                word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | (int(value) << 4) | 0
+            else:
+                word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | int(value)
             #print(f"{word:04X}")
             final_encoding = f"{word:04X}"
             instruction_code_sourceline["code"] = final_encoding
@@ -148,17 +152,17 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
         if opcode == "E":
             handle_LD(hexa_code_str)
         if opcode == "F":
-            handle_ST()
+            handle_ST(hexa_code_str)
         if opcode == "0":
-            handle_LDX()
+            handle_LDX(hexa_code_str)
         if opcode == "1":
-            handle_STX()
+            handle_STX(hexa_code_str)
         if opcode == "2":
-            handle_MOV()
+            handle_MOV(hexa_code_str)
         if opcode == "3":
-            handle_ADD()
+            handle_ADD(hexa_code_str)
         if opcode == "4":
-            handle_SUB()
+            handle_SUB(hexa_code_str)
         if opcode == "5":
             handle_CMP()
         if opcode == "6":
@@ -203,29 +207,67 @@ def handle_LD(hexa_str):
     registers[int(register_number)] = memory_addr
     return
 
-def handle_ST():
+def handle_ST(hexa_str):
     register_number = hexa_str[1]
     instruction = int(hexa_str, 16)
     address = instruction & 0xFF
     memory[address] = registers[int(register_number)]
     return
 
-def handle_LDX():
+def handle_LDX(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    value_in_src_reg = registers[src_register_number]
+    registers[dest_register_number] = memory[value_in_src_reg]
     return
 
-def handle_STX():
+def handle_STX(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    addr = registers[src_register_number]
+    memory[addr] = registers[dest_register_number]
     return
 
-def handle_MOV():
+def handle_MOV(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    registers[dest_register_number] = registers[src_register_number]
     return
 
-def handle_ADD():
+def handle_ADD(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    registers[dest_register_number] = registers[dest_register_number] + registers[src_register_number]
     return
 
-def handle_SUB():
+def handle_SUB(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    registers[dest_register_number] = registers[dest_register_number] - registers[src_register_number]
+    if registers[dest_register_number] == 0:
+        flags['Z'] = 1
+
     return
 
-def handle_CMP():
+def handle_CMP(hexa_str):
+    dest_register_number = hexa_str[1]
+    src_register_number = hexa_str[2]
+    dest_register_number = int(dest_register_number)
+    src_register_number = int(src_register_number)
+    answer = registers[dest_register_number] - registers[src_register_number]
+    if answer == 0:
+        flags['Z'] = 1
+
     return
 
 def handle_JMP():
