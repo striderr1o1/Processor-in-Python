@@ -23,6 +23,7 @@ program_lines = [
         "LDX R1, R2",
         "JZ loop",
         "MUL R1, 100",
+        "JMP loop",
         "HLT"
         ]
 
@@ -164,11 +165,11 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
         if opcode == "4":
             handle_SUB(hexa_code_str)
         if opcode == "5":
-            handle_CMP()
+            handle_CMP(hexa_code_str)
         if opcode == "6":
-            handle_JMP()
+            jump_to = handle_JMP(hexa_code_str)
         if opcode == "7":
-            handle_JZ()
+            handle_JZ(hexa_code_str)
         if opcode == "8":
             handle_JNZ()
         if opcode == "9":
@@ -270,10 +271,11 @@ def handle_CMP(hexa_str):
 
     return
 
-def handle_JMP():
-    return
+def handle_JMP(hexa_str):
+    jump_to = hexa_str[-1]
+    return jump_to
 
-def handle_JZ():
+def handle_JZ(hexa_str):
     return
 
 def handle_JNZ():
