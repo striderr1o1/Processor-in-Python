@@ -177,6 +177,9 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
     instructions_count = len(listing)
     instruction_pointer = instruction_starting_mem
     hlt = False
+    count_of_instructions = 0
+    cpi = 0
+    cycles = 0
     while(hlt != True):
         hexa_code_str = memory[instruction_pointer]
         opcode = hexa_code_str[0]
@@ -184,52 +187,72 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
         if opcode == "C":
             #handle_HLT()
             hlt = True
+            count_of_instructions+=1
+            cycles+=1
+            cpi = cycles/count_of_instructions 
+            print("CPI: ", cpi)
             break
         if opcode == "D":
             handle_LDI(hexa_code_str)
+            cycles+=1
         if opcode == "E":
             handle_LD(hexa_code_str)
+            cycles+=2
         if opcode == "F":
             handle_ST(hexa_code_str)
+            cycles+=2
         if opcode == "0":
             handle_LDX(hexa_code_str)
+            cycles+=2
         if opcode == "1":
             handle_STX(hexa_code_str)
+            cycles+=2
         if opcode == "2":
             handle_MOV(hexa_code_str)
+            cycles+=1
         if opcode == "3":
             handle_ADD(hexa_code_str)
+            cycles+=1
         if opcode == "4":
             handle_SUB(hexa_code_str)
+            cycles+=1
         if opcode == "5":
             handle_CMP(hexa_code_str)
+            cycles+=1
         if opcode == "6":
             jump_to = handle_JMP(hexa_code_str)
             instruction_pointer = instruction_starting_mem + jump_to - 1
+            cycles+=2
         if opcode == "7":
             if flags['Z'] == 1:
                 jump_to = handle_JZ(hexa_code_str)
                 instruction_pointer = instruction_starting_mem + jump_to -1
+                cycles+=2
         if opcode == "8":
             if flags['Z'] == 0:
                 jump_to = handle_JNZ(hexa_code_str)
                 instruction_pointer = instruction_starting_mem + jump_to -1
+                cycles+=2
         if opcode == "9":
             if flags['N'] == 1:
                 jump_to = handle_JN(hexa_code_str)
                 instruction_pointer = instruction_starting_mem + jump_to -1
+                cycles+=2
         if opcode == "A":
             handle_MUL(hexa_code_str)
+            cycles+=3
         if opcode == "B":
             handle_self(hexa_code_str)
+            cycles+=1
         instruction_pointer+=1
-
+        count_of_instructions+=1
     return
 
 def main():
-    labels, listing, data_starting_mem, instruction_starting_mem = assemble(program_3)
+    labels, listing, data_starting_mem, instruction_starting_mem = assemble(program_2)
     #labels point to the next instruction from where the program should continue
     simulator(labels, listing, data_starting_mem, instruction_starting_mem)
+    print("Memory")
     print(memory)
 
 
