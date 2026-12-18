@@ -5,7 +5,7 @@ MANDATORY = ['HLT', 'LDI', 'LD', 'ST', 'LDX', 'STX', 'MOV',
              'ADD', 'SUB', 'CMP', 'JMP', 'JZ', 'JNZ', 'JN']
 PARAMs = [2, 2,2,2,2,2,2,2,2,2,1,1,1,1]
 K = 12
-ALL = MANDATORY + ['MUL', '']          
+ALL = MANDATORY + ['MUL', 'SAR']          
 opcodes = {name: (K + i) % 16 for i, name in enumerate(ALL)}
 
 registers = [0] * 8
@@ -23,9 +23,20 @@ program_lines = [
         "LDX R1, R2",
         "JZ loop",
         "MUL R1, 100",
+        "SAR R4",
         "HLT"
         ]
-
+program_lines_2 = [
+    "DATA 140: 087, 048",
+    "LDI R1, 1",
+    "LDI R2, 10",
+    "LDI R3, 1",
+    "loop:",
+    "ADD R1, R3",
+    "CMP R1, R2",
+    "JNZ loop",
+    "HLT"
+]
 
 def assemble(program_lines):
     # pass 1
@@ -108,13 +119,21 @@ def assemble(program_lines):
 
         if len(seperated_elements_in_instruction) == 2:
             opcode_portion = seperated_elements_in_instruction[0]
-            label = seperated_elements_in_instruction[-1]
-            label_location = labels[f"{label}"]
-            word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | label_location
-            final_encoding = f"{word:04X}"
-            instruction_code_sourceline["code"] = final_encoding
-            instruction_code_sourceline["sourceline"] = counter
-            final_encoding = {final_encoding: counter}
+            if opcodes[f"{opcode_portion}"] == 11:
+                register_portion = seperated_elements_in_instruction[1][-1]
+                word = (opcodes[f"{opcode_portion}"] << 12) | (int(register_portion) << 8) | (0 << 4) | 0
+                final_encoding = f"{word:04X}"
+                instruction_code_sourceline["code"] = final_encoding
+                instruction_code_sourceline["sourceline"] = counter
+                final_encoding = {final_encoding: counter}
+            else:
+                label = seperated_elements_in_instruction[-1]
+                label_location = labels[f"{label}"]
+                word = (opcodes[f"{opcode_portion}"] << 12) | (0 << 8) | (0 << 4) | label_location
+                final_encoding = f"{word:04X}"
+                instruction_code_sourceline["code"] = final_encoding
+                instruction_code_sourceline["sourceline"] = counter
+                final_encoding = {final_encoding: counter}
             words.append(final_encoding)
             instruction_code_sourceline_listing.append(instruction_code_sourceline)
 
@@ -146,8 +165,7 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
     while(hlt != True):
         hexa_code_str = memory[instruction_pointer]
         opcode = hexa_code_str[0]
-        print(hexa_code_str)
-        #print(opcode)
+        print(opcode, instruction_pointer)
         if opcode == "C":
             #handle_HLT()
             hlt = True
@@ -180,21 +198,21 @@ def simulator(labels, listing, data_starting_mem, instruction_starting_mem):
         if opcode == "8":
             if flags['Z'] == 0:
                 jump_to = handle_JNZ(hexa_code_str)
-                instruction_pointer = instruction_starting_mem + jump_to
+                instruction_pointer = instruction_starting_mem + jump_to -1
         if opcode == "9":
             if flags['N'] == 1:
                 jump_to = handle_JN(hexa_code_str)
-                instruction_pointer = instruction_starting_mem + jump_to
+                instruction_pointer = instruction_starting_mem + jump_to -1
         if opcode == "A":
             handle_MUL(hexa_code_str)
         if opcode == "B":
-            handle_self()
+            handle_self(hexa_code_str)
         instruction_pointer+=1
 
     return
 
 def main():
-    labels, listing, data_starting_mem, instruction_starting_mem = assemble(program_lines)
+    labels, listing, data_starting_mem, instruction_starting_mem = assemble(program_lines_2)
     #labels point to the next instruction from where the program should continue
     simulator(labels, listing, data_starting_mem, instruction_starting_mem)
 
@@ -313,11 +331,14 @@ def handle_MUL(hexa_str):
     registers[dest_register_number] = registers[dest_register_number] * registers[src_register_number]
     return
 
-def handle_self():
+def handle_self(hexa_str):
+    target_register_number = hexa_str[1]
+    target_register_number = int(target_register_number)
+    for i in range(0, len(registers)):
+        if i != target_register_number:
+            registers[target_register_number]+=registers[i]
+    
+    print(registers)
     return
 
-
 main()
-
-
-

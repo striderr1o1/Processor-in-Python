@@ -7,4 +7,4 @@
 | 4   | LDX         | 0      | 12  | JNZ                | 8      |
 | 5   | STX         | 1      | 13  | JN                 | 9      |
 | 6   | MOV         | 2      | 14  | **MUL** (assigned) | **A**  |
-| 7   | ADD         | 3      | 15  | **self-designed**  | **B**  |
+| 7   | ADD         | 3      | 15  | **SAR**            | **B**  |
