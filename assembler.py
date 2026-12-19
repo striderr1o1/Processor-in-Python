@@ -54,6 +54,23 @@ program_3 = [
     "HLT"
 ]
 
+#program_3 = [
+#    "DATA 128: 087, 048",
+#    "LDI R1, 25",
+#    "ST R1, 130",
+#    "LDI R1, 8",
+#    "ST R1, 131",
+#    "LDI R1, 135",
+#    "ST R1, 132",
+#    "LDI R1, 60",
+#    "ST R1, 133",
+#    "LDI R1, 25",
+#    "ST R1, 134",
+#    "LDI R1, 7",
+#    "ST R1, 135",
+#    "HLT"
+#]
+
 def assemble(program_lines):
     # pass 1
     labels, words = {}, []
@@ -326,7 +343,6 @@ def handle_ADD(hexa_str):
         flags["N"] = 0
         flags['Z'] = 0 
     return
-    return
 
 def handle_SUB(hexa_str):
     dest_register_number = hexa_str[1]
@@ -412,7 +428,6 @@ def handle_self(hexa_str):
     for i in range(0, len(registers)):
         if i != target_register_number:
             registers[target_register_number]+=registers[i]
-    
     return
 
 main()
